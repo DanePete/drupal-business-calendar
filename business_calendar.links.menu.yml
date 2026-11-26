@@ -1,0 +1,5 @@
+entity.business_calendar.collection:
+  title: 'Business calendars'
+  description: 'Opening hours, holidays and closures that business-day calculations use.'
+  parent: system.admin_config_regional
+  route_name: entity.business_calendar.collection

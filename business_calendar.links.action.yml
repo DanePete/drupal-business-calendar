@@ -1,0 +1,11 @@
+entity.business_calendar.add_form:
+  title: 'Add business calendar'
+  route_name: entity.business_calendar.add_form
+  appears_on:
+    - entity.business_calendar.collection
+
+business_calendar.preset_import:
+  title: 'Import a holiday preset'
+  route_name: business_calendar.preset_import
+  appears_on:
+    - entity.business_calendar.collection

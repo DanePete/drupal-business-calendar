@@ -1,0 +1,32 @@
+{
+    "name": "drupal/business_calendar",
+    "type": "drupal-module",
+    "description": "Business-day and holiday calendars with real recurrence and weekend-observance rules, as an API for other modules.",
+    "keywords": [
+        "Drupal",
+        "business days",
+        "holidays",
+        "opening hours",
+        "calendar"
+    ],
+    "license": "GPL-2.0-or-later",
+    "homepage": "https://www.drupal.org/project/business_calendar",
+    "authors": [
+        {
+            "name": "Dane Petersen",
+            "homepage": "https://www.drupal.org/u/deadnorth",
+            "role": "Maintainer"
+        }
+    ],
+    "support": {
+        "issues": "https://www.drupal.org/project/issues/business_calendar",
+        "source": "https://git.drupalcode.org/project/business_calendar"
+    },
+    "require": {
+        "php": ">=8.3",
+        "drupal/core": "^11.3 || ^12"
+    },
+    "suggest": {
+        "drush/drush": "Provides the business-calendar:* commands for listing holidays, checking dates and importing presets."
+    }
+}

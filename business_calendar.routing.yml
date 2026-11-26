@@ -1,0 +1,48 @@
+# The calendar collection, add, edit and delete routes come from the entity's
+# AdminHtmlRouteProvider.
+
+business_calendar.preset_import:
+  path: '/admin/config/regional/business-calendar/import'
+  defaults:
+    _form: '\Drupal\business_calendar\Form\PresetImportForm'
+    _title_callback: '\Drupal\business_calendar\Form\PresetImportForm::title'
+  requirements:
+    _entity_create_access: 'business_calendar'
+
+business_calendar.holiday_add:
+  path: '/admin/config/regional/business-calendar/manage/{business_calendar}/holidays/add'
+  defaults:
+    _form: '\Drupal\business_calendar\Form\HolidayRuleForm'
+    _title: 'Add holiday rule'
+  options:
+    parameters:
+      business_calendar:
+        type: 'entity:business_calendar'
+  requirements:
+    _entity_access: 'business_calendar.update'
+
+business_calendar.holiday_edit:
+  path: '/admin/config/regional/business-calendar/manage/{business_calendar}/holidays/{rule_id}/edit'
+  defaults:
+    _form: '\Drupal\business_calendar\Form\HolidayRuleForm'
+    _title: 'Edit holiday rule'
+  options:
+    parameters:
+      business_calendar:
+        type: 'entity:business_calendar'
+  requirements:
+    _entity_access: 'business_calendar.update'
+    rule_id: '[a-z0-9_]+'
+
+business_calendar.holiday_delete:
+  path: '/admin/config/regional/business-calendar/manage/{business_calendar}/holidays/{rule_id}/delete'
+  defaults:
+    _form: '\Drupal\business_calendar\Form\HolidayRuleDeleteForm'
+    _title: 'Delete holiday rule'
+  options:
+    parameters:
+      business_calendar:
+        type: 'entity:business_calendar'
+  requirements:
+    _entity_access: 'business_calendar.update'
+    rule_id: '[a-z0-9_]+'

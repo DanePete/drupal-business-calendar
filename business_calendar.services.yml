@@ -1,0 +1,43 @@
+parameters:
+  # Every hook is a #[Hook] method in src/Hook, so core can skip scanning for
+  # procedural implementations.
+  business_calendar.skip_procedural_hook_scan: true
+
+services:
+  _defaults:
+    autoconfigure: true
+    autowire: true
+
+  business_calendar.calculator:
+    class: Drupal\business_calendar\BusinessCalendarCalculator
+  Drupal\business_calendar\BusinessCalendarCalculatorInterface: '@business_calendar.calculator'
+
+  business_calendar.rule_describer:
+    class: Drupal\business_calendar\RuleDescriber
+  Drupal\business_calendar\RuleDescriber: '@business_calendar.rule_describer'
+
+  business_calendar.preset_repository:
+    class: Drupal\business_calendar\Preset\PresetRepository
+  Drupal\business_calendar\Preset\PresetRepositoryInterface: '@business_calendar.preset_repository'
+
+  logger.channel.business_calendar:
+    parent: logger.channel_base
+    arguments: ['business_calendar']
+
+  # Computed years, persisted between requests.
+  cache.business_calendar:
+    class: Drupal\Core\Cache\CacheBackendInterface
+    tags:
+      - { name: cache.bin }
+    factory: ['@cache_factory', 'get']
+    arguments: [business_calendar]
+
+  # The same years kept in memory for the process, re-checked against the
+  # persistent bin after a minute. Registered as a memory bin so that cache
+  # tag invalidation in this process reaches it.
+  cache.business_calendar_memory:
+    class: Drupal\Core\Cache\MemoryCache\MemoryCacheInterface
+    tags:
+      - { name: cache.bin.memory, default_backend: cache.backend.memory.memory }
+    factory: ['@cache_factory', 'get']
+    arguments: [business_calendar_memory]

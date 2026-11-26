@@ -1,0 +1,68 @@
+/**
+ * @file
+ * Layout for the Business Calendar admin screens.
+ */
+
+/* Weekly hours: the day and its field on one line where there is room. */
+.business-calendar-hours .form-item {
+  display: grid;
+  grid-template-columns: minmax(6rem, 9rem) minmax(0, 24rem);
+  align-items: center;
+  margin-block: 0.5rem;
+  gap: 0.25rem 1rem;
+}
+
+.business-calendar-hours .form-item label {
+  margin: 0;
+}
+
+/* A rule's date settings read as one phrase: "Fourth Thursday of November". */
+.business-calendar-when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 1.5rem;
+}
+
+.business-calendar-when > .form-item {
+  margin-block: 0.5rem;
+}
+
+/* Weekend days: a row of checkboxes where there is room. */
+.business-calendar-weekend .form-checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+/* Source links are targets at least 24 pixels high (WCAG 2.5.8). */
+.business-calendar-sources a {
+  display: inline-block;
+  min-block-size: max(1.5rem, 24px);
+  line-height: max(1.5rem, 24px);
+}
+
+/* Wide tables scroll inside their own box, never the whole page. */
+.business-calendar-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+/*
+ * Default Admin wraps tables in its own scrolling box, pulled up by a
+ * negative margin; inside this box that margin would clip the caption.
+ */
+.business-calendar-scroll .table-scroll-wrapper {
+  margin-block-start: 0;
+}
+
+.business-calendar-scroll:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+@media (max-width: 30rem) {
+  .business-calendar-hours .form-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

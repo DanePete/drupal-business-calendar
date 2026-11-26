@@ -1,0 +1,10 @@
+entity.business_calendar.edit_form:
+  title: 'Edit'
+  route_name: entity.business_calendar.edit_form
+  base_route: entity.business_calendar.edit_form
+
+entity.business_calendar.delete_form:
+  title: 'Delete'
+  route_name: entity.business_calendar.delete_form
+  base_route: entity.business_calendar.edit_form
+  weight: 10

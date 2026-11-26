@@ -1,0 +1,3 @@
+administer business calendars:
+  title: 'Administer business calendars'
+  description: 'Create, edit and delete business calendars, their opening hours and holidays. Dates computed from them, such as delivery promises, change at once.'

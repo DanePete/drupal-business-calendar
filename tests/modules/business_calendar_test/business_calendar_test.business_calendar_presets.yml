@@ -1,0 +1,44 @@
+# A valid extra preset, to prove other modules can ship presets.
+acme_closures:
+  label: 'Acme: stocktake closures'
+  description: 'A made-up preset for tests.'
+  sources:
+    - title: 'Example source'
+      url: 'https://example.test/holidays'
+    - title: 'Not a link'
+      url: 'javascript:alert(1)'
+  calendar:
+    label: 'Acme warehouse'
+    timezone: America/Chicago
+    holidays:
+      stocktake:
+        label: 'Stocktake'
+        type: last_weekday
+        month: 1
+        weekday: 5
+        observance: none
+
+# An invalid preset (no such month), which the importer must refuse.
+northwind_broken:
+  label: 'Northwind: broken preset'
+  description: 'A made-up invalid preset for tests.'
+  calendar:
+    label: 'Northwind'
+    timezone: Europe/London
+    holidays:
+      impossible:
+        label: 'Impossible day'
+        type: fixed
+        month: 13
+        day: 1
+        observance: none
+
+# The same ID as one of the module's own presets, which is ignored with a
+# warning: the first module to define an ID keeps it.
+ca_federal:
+  label: 'Duplicate of a preset ID'
+  description: 'A made-up duplicate for tests.'
+  calendar:
+    label: 'Duplicate'
+    timezone: UTC
+    holidays: {}

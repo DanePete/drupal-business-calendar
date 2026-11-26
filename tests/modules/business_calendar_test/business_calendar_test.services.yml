@@ -1,0 +1,10 @@
+parameters:
+  business_calendar_test.skip_procedural_hook_scan: true
+
+services:
+  _defaults:
+    autoconfigure: true
+    autowire: true
+
+  business_calendar_test.holidays_subscriber:
+    class: Drupal\business_calendar_test\EventSubscriber\HolidaysSubscriber

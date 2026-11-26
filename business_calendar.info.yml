@@ -1,0 +1,6 @@
+name: 'Business Calendar'
+type: module
+description: 'Business-day and holiday calendars with real recurrence and weekend-observance rules, as an API for other modules.'
+package: Other
+core_version_requirement: ^11.3 || ^12
+configure: entity.business_calendar.collection

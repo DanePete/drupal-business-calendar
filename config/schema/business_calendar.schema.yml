@@ -1,0 +1,202 @@
+business_calendar.business_calendar.*:
+  type: config_entity
+  label: 'Business calendar'
+  mapping:
+    id:
+      type: machine_name
+      label: 'Machine name'
+      constraints:
+        Length:
+          max: 64
+    label:
+      type: required_label
+      label: 'Name'
+    description:
+      type: text
+      label: 'Description'
+    timezone:
+      type: string
+      label: 'Time zone'
+      constraints:
+        # Current names and backward-compatible links, so a calendar keeps
+        # working when tzdata renames its zone.
+        Choice:
+          callback: 'Drupal\business_calendar\TimezoneIdentifiers::all'
+    weekend:
+      type: sequence
+      label: 'Weekend days for holiday observance'
+      sequence:
+        type: integer
+        label: 'ISO weekday'
+      constraints:
+        BusinessCalendarWeekend: []
+    hours:
+      type: mapping
+      label: 'Weekly opening hours'
+      mapping:
+        monday:
+          type: business_calendar.weekday_hours
+          label: 'Monday'
+        tuesday:
+          type: business_calendar.weekday_hours
+          label: 'Tuesday'
+        wednesday:
+          type: business_calendar.weekday_hours
+          label: 'Wednesday'
+        thursday:
+          type: business_calendar.weekday_hours
+          label: 'Thursday'
+        friday:
+          type: business_calendar.weekday_hours
+          label: 'Friday'
+        saturday:
+          type: business_calendar.weekday_hours
+          label: 'Saturday'
+        sunday:
+          type: business_calendar.weekday_hours
+          label: 'Sunday'
+    # Keyed by rule machine name, in order, so translations stay attached
+    # to their rule.
+    holidays:
+      type: sequence
+      label: 'Holiday rules'
+      sequence:
+        type: business_calendar.holiday_rule
+  constraints:
+    FullyValidatable: ~
+
+# One wall-clock span, such as 09:00 to 17:00.
+business_calendar.time_range:
+  type: mapping
+  label: 'Time range'
+  mapping:
+    start:
+      type: string
+      label: 'Opens'
+    end:
+      type: string
+      label: 'Closes'
+
+# A day's opening hours: ranges in order, with gaps, none crossing midnight.
+business_calendar.weekday_hours:
+  type: sequence
+  label: 'Opening hours'
+  sequence:
+    type: business_calendar.time_range
+  constraints:
+    BusinessCalendarTimeRanges: []
+
+# A holiday rule, stored under its machine name. Which keys apply depends on
+# "type"; the BusinessCalendarHolidayRule constraint checks the combination,
+# and the machine name.
+# @see \Drupal\business_calendar\Model\HolidayRule::validate()
+business_calendar.holiday_rule:
+  type: mapping
+  label: 'Holiday rule'
+  mapping:
+    label:
+      type: required_label
+      label: 'Name'
+    type:
+      type: string
+      label: 'Rule type'
+    month:
+      type: integer
+      label: 'Month'
+      requiredKey: false
+    day:
+      type: integer
+      label: 'Day of the month'
+      requiredKey: false
+    weekday:
+      type: integer
+      label: 'ISO weekday'
+      requiredKey: false
+    nth:
+      type: integer
+      label: 'Occurrence in the month'
+      requiredKey: false
+    relation:
+      type: string
+      label: 'Relation to the date'
+      requiredKey: false
+    easter_method:
+      type: string
+      label: 'Easter method'
+      requiredKey: false
+    offset:
+      type: integer
+      label: 'Offset in days'
+      requiredKey: false
+    weekday_shift:
+      type: mapping
+      label: 'Days to move the date when it falls on a weekday'
+      requiredKey: false
+      mapping:
+        monday:
+          type: integer
+          label: 'Monday'
+          requiredKey: false
+        tuesday:
+          type: integer
+          label: 'Tuesday'
+          requiredKey: false
+        wednesday:
+          type: integer
+          label: 'Wednesday'
+          requiredKey: false
+        thursday:
+          type: integer
+          label: 'Thursday'
+          requiredKey: false
+        friday:
+          type: integer
+          label: 'Friday'
+          requiredKey: false
+        saturday:
+          type: integer
+          label: 'Saturday'
+          requiredKey: false
+        sunday:
+          type: integer
+          label: 'Sunday'
+          requiredKey: false
+    date:
+      type: string
+      label: 'Date'
+      requiredKey: false
+    end_date:
+      type: string
+      label: 'End date'
+      requiredKey: false
+    observance:
+      type: string
+      label: 'Weekend observance'
+      requiredKey: false
+    include_actual_date:
+      type: boolean
+      label: 'Also affects the actual date when moved'
+      requiredKey: false
+    first_year:
+      type: integer
+      label: 'First year'
+      requiredKey: false
+    last_year:
+      type: integer
+      label: 'Last year'
+      requiredKey: false
+    skip_years:
+      type: sequence
+      label: 'Years skipped'
+      requiredKey: false
+      sequence:
+        type: integer
+        label: 'Year'
+    hours:
+      type: sequence
+      label: 'Special opening hours'
+      requiredKey: false
+      sequence:
+        type: business_calendar.time_range
+  constraints:
+    BusinessCalendarHolidayRule: []

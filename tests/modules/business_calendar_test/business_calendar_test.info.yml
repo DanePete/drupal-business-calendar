@@ -1,0 +1,7 @@
+name: 'Business Calendar test'
+type: module
+description: 'Test support for Business Calendar: an event subscriber and extra presets.'
+package: Testing
+core_version_requirement: ^11.3 || ^12
+dependencies:
+  - business_calendar:business_calendar

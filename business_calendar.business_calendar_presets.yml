@@ -1,0 +1,272 @@
+# Holiday presets an administrator can import as a new business calendar.
+#
+# Any module can ship presets in a MODULE.business_calendar_presets.yml file of
+# this shape. Each top-level key is a preset ID. "langcode" is the language the
+# texts are written in (default: en). "calendar" holds the values of a
+# business_calendar entity, except its ID: "holidays" is keyed by rule machine
+# name; "hours" may be left out to get 09:00-17:00 on weekdays and "weekend"
+# to get Saturday and Sunday. The importer validates the result before saving.
+#
+# The dates these presets produce are checked against the official published
+# lists in tests/src/Kernel/PresetDatesTest.php. docs/holiday-sources.md
+# explains each preset's legal basis and observance rules.
+
+us_federal:
+  label: 'United States: federal holidays'
+  description: 'The eleven legal public holidays of 5 U.S.C. 6103(a). A Saturday holiday is observed on the Friday before and a Sunday holiday on the Monday after, as for federal employees. Inauguration Day, a holiday only in the Washington, DC area, is not included.'
+  sources:
+    - title: '5 U.S.C. 6103, Holidays'
+      url: 'https://www.law.cornell.edu/uscode/text/5/6103'
+    - title: 'U.S. Office of Personnel Management: Federal Holidays'
+      url: 'https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/'
+  calendar:
+    label: 'US federal holidays'
+    description: 'Federal holidays under 5 U.S.C. 6103, observed as for federal employees.'
+    timezone: America/New_York
+    holidays:
+      new_years_day:
+        label: "New Year's Day"
+        type: fixed
+        month: 1
+        day: 1
+        observance: nearest
+      martin_luther_king_jr_day:
+        label: 'Birthday of Martin Luther King, Jr.'
+        type: nth_weekday
+        month: 1
+        weekday: 1
+        nth: 3
+        observance: nearest
+        first_year: 1986
+      washingtons_birthday:
+        label: "Washington's Birthday"
+        type: nth_weekday
+        month: 2
+        weekday: 1
+        nth: 3
+        observance: nearest
+      memorial_day:
+        label: 'Memorial Day'
+        type: last_weekday
+        month: 5
+        weekday: 1
+        observance: nearest
+      juneteenth:
+        label: 'Juneteenth National Independence Day'
+        type: fixed
+        month: 6
+        day: 19
+        observance: nearest
+        first_year: 2021
+      independence_day:
+        label: 'Independence Day'
+        type: fixed
+        month: 7
+        day: 4
+        observance: nearest
+      labor_day:
+        label: 'Labor Day'
+        type: nth_weekday
+        month: 9
+        weekday: 1
+        nth: 1
+        observance: nearest
+      columbus_day:
+        label: 'Columbus Day'
+        type: nth_weekday
+        month: 10
+        weekday: 1
+        nth: 2
+        observance: nearest
+      veterans_day:
+        label: 'Veterans Day'
+        type: fixed
+        month: 11
+        day: 11
+        observance: nearest
+      thanksgiving_day:
+        label: 'Thanksgiving Day'
+        type: nth_weekday
+        month: 11
+        weekday: 4
+        nth: 4
+        observance: nearest
+      christmas_day:
+        label: 'Christmas Day'
+        type: fixed
+        month: 12
+        day: 25
+        observance: nearest
+
+uk_england_wales:
+  label: 'United Kingdom: England and Wales bank holidays'
+  description: 'The eight bank holidays of England and Wales. A holiday that falls at a weekend gets a substitute day on the next weekday that is not already a holiday. Includes the one-off bank holidays and moved dates that GOV.UK lists from 2019 on.'
+  sources:
+    - title: 'GOV.UK: UK bank holidays'
+      url: 'https://www.gov.uk/bank-holidays'
+    - title: 'Banking and Financial Dealings Act 1971, Schedule 1'
+      url: 'https://www.legislation.gov.uk/ukpga/1971/80/schedule/1'
+  calendar:
+    label: 'England and Wales bank holidays'
+    description: 'Bank holidays in England and Wales, with substitute days.'
+    timezone: Europe/London
+    holidays:
+      new_years_day:
+        label: "New Year's Day"
+        type: fixed
+        month: 1
+        day: 1
+        observance: next
+      good_friday:
+        label: 'Good Friday'
+        type: easter
+        easter_method: western
+        offset: -2
+        observance: none
+      easter_monday:
+        label: 'Easter Monday'
+        type: easter
+        easter_method: western
+        offset: 1
+        observance: none
+      early_may_bank_holiday:
+        label: 'Early May bank holiday'
+        type: nth_weekday
+        month: 5
+        weekday: 1
+        nth: 1
+        observance: none
+        skip_years:
+          - 2020
+      early_may_bank_holiday_2020:
+        label: 'Early May bank holiday (VE day)'
+        type: date
+        date: '2020-05-08'
+        observance: none
+      spring_bank_holiday:
+        label: 'Spring bank holiday'
+        type: last_weekday
+        month: 5
+        weekday: 1
+        observance: none
+        skip_years:
+          - 2022
+      spring_bank_holiday_2022:
+        label: 'Spring bank holiday'
+        type: date
+        date: '2022-06-02'
+        observance: none
+      platinum_jubilee_2022:
+        label: 'Platinum Jubilee bank holiday'
+        type: date
+        date: '2022-06-03'
+        observance: none
+      state_funeral_2022:
+        label: 'Bank Holiday for the State Funeral of Queen Elizabeth II'
+        type: date
+        date: '2022-09-19'
+        observance: none
+      coronation_2023:
+        label: 'Bank holiday for the coronation of King Charles III'
+        type: date
+        date: '2023-05-08'
+        observance: none
+      summer_bank_holiday:
+        label: 'Summer bank holiday'
+        type: last_weekday
+        month: 8
+        weekday: 1
+        observance: none
+      christmas_day:
+        label: 'Christmas Day'
+        type: fixed
+        month: 12
+        day: 25
+        observance: next
+      boxing_day:
+        label: 'Boxing Day'
+        type: fixed
+        month: 12
+        day: 26
+        observance: next
+
+ca_federal:
+  label: 'Canada: federal statutory holidays'
+  description: 'The ten general holidays of the Canada Labour Code (section 166), for federally regulated workplaces. A holiday that falls at a weekend moves to the next working day, as in the federal public service; section 193(2) lets an employer choose the working day before instead.'
+  sources:
+    - title: 'Canada Labour Code, sections 166 and 193'
+      url: 'https://laws-lois.justice.gc.ca/eng/acts/L-2/'
+    - title: 'Holidays Act (Canada Day, Remembrance Day, Victoria Day)'
+      url: 'https://laws-lois.justice.gc.ca/eng/acts/H-5/FullText.html'
+    - title: 'Annual vacations and general holidays for employees working for federally regulated employers'
+      url: 'https://www.canada.ca/en/services/jobs/workplace/federal-labour-standards/vacations-holidays.html'
+  calendar:
+    label: 'Canada federal statutory holidays'
+    description: 'General holidays under the Canada Labour Code, observed on the next working day.'
+    timezone: America/Toronto
+    holidays:
+      new_years_day:
+        label: "New Year's Day"
+        type: fixed
+        month: 1
+        day: 1
+        observance: next
+      good_friday:
+        label: 'Good Friday'
+        type: easter
+        easter_method: western
+        offset: -2
+        observance: none
+      victoria_day:
+        label: 'Victoria Day'
+        type: relative_weekday
+        month: 5
+        day: 24
+        weekday: 1
+        relation: on_or_before
+        observance: none
+      canada_day:
+        label: 'Canada Day'
+        type: fixed
+        month: 7
+        day: 1
+        observance: next
+      labour_day:
+        label: 'Labour Day'
+        type: nth_weekday
+        month: 9
+        weekday: 1
+        nth: 1
+        observance: none
+      national_day_for_truth_and_reconciliation:
+        label: 'National Day for Truth and Reconciliation'
+        type: fixed
+        month: 9
+        day: 30
+        observance: next
+        first_year: 2021
+      thanksgiving_day:
+        label: 'Thanksgiving Day'
+        type: nth_weekday
+        month: 10
+        weekday: 1
+        nth: 2
+        observance: none
+      remembrance_day:
+        label: 'Remembrance Day'
+        type: fixed
+        month: 11
+        day: 11
+        observance: next
+      christmas_day:
+        label: 'Christmas Day'
+        type: fixed
+        month: 12
+        day: 25
+        observance: next
+      boxing_day:
+        label: 'Boxing Day'
+        type: fixed
+        month: 12
+        day: 26
+        observance: next
