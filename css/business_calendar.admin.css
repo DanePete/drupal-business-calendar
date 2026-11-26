@@ -42,6 +42,22 @@
   line-height: max(1.5rem, 24px);
 }
 
+/* The weekend policies under the rules table read as a note. */
+.business-calendar-weekend-moves {
+  margin-block-start: 1rem;
+  font-size: 0.875rem;
+}
+
+.business-calendar-weekend-moves p,
+.business-calendar-weekend-moves ul {
+  margin-block: 0.25rem;
+}
+
+/* Opening hours in a table cell stay on one line. */
+.business-calendar-nowrap {
+  white-space: nowrap;
+}
+
 /* Wide tables scroll inside their own box, never the whole page. */
 .business-calendar-scroll {
   overflow-x: auto;

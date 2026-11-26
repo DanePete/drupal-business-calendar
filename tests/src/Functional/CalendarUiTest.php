@@ -211,7 +211,9 @@ final class CalendarUiTest extends BrowserTestBase {
     $assert->pageTextContains('Saved the holiday rule Christmas Day.');
     $assert->addressEquals('admin/config/regional/business-calendar/manage/acme');
     $assert->pageTextContains('25 December');
-    $assert->pageTextContains('Nearest working day (Saturday to Friday, Sunday to Monday)');
+    // The table names the policy; its moves are explained once beneath it.
+    $assert->elementTextEquals('css', '[aria-label="Holiday rules"] tbody tr:first-child td:nth-child(3)', 'Nearest working day');
+    $this->assertSame(1, substr_count($this->getSession()->getPage()->getText(), 'Nearest working day (Saturday to Friday, Sunday to Monday)'));
 
     // More rule types, one each.
     $rules = [

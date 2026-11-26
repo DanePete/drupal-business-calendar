@@ -116,6 +116,74 @@ final class HolidayRulePreviewTest extends WebDriverTestBase {
   }
 
   /**
+   * A value typed just before pressing Save is saved.
+   *
+   * Core's AJAX disables the element that starts a request until the
+   * response arrives, and a disabled input is left out of the submission.
+   * Leaving a field by pressing Save fires its change event, so a field
+   * carrying its own #ajax would lose the value typed last.
+   */
+  public function testSaveStraightAfterTyping(): void {
+    $session = $this->assertSession();
+    $page = $this->getSession()->getPage();
+
+    // A new rule whose last edit is its special hours.
+    $this->drupalGet('admin/config/regional/business-calendar/manage/acme/holidays/add');
+    $page->fillField('label', 'Christmas Eve');
+    $session->waitForElementVisible('css', '.machine-name-value');
+    $page->selectFieldOption('month', '12');
+    $session->assertWaitOnAjaxRequest();
+    $page->fillField('day', '24');
+    $page->findField('label')?->focus();
+    $session->assertWaitOnAjaxRequest();
+    $page->selectFieldOption('effect', 'hours');
+    $session->assertWaitOnAjaxRequest();
+    $this->assertNotNull($session->waitForElementVisible('named', ['field', 'special_hours']));
+    $page->fillField('special_hours', '09:00-12:00');
+    $page->pressButton('Save holiday rule');
+    $this->assertTrue($session->waitForText('Saved the holiday rule Christmas Eve.'));
+    $stored = BusinessCalendar::load('acme')?->get('holidays');
+    $this->assertSame([['start' => '09:00', 'end' => '12:00']], $stored['christmas_eve']['hours'] ?? NULL);
+    $this->assertSame(24, $stored['christmas_eve']['day'] ?? NULL);
+
+    // An existing rule whose only edit is its day.
+    $this->drupalGet('admin/config/regional/business-calendar/manage/acme/holidays/christmas_day/edit');
+    $page->fillField('day', '26');
+    $page->pressButton('Save holiday rule');
+    $this->assertTrue($session->waitForText('Saved the holiday rule Christmas Day.'));
+    // This process loaded the calendar above; read the saved copy afresh.
+    $this->container->get('config.factory')->reset();
+    $this->container->get('entity_type.manager')->getStorage('business_calendar')->resetCache();
+    $stored = BusinessCalendar::load('acme')?->get('holidays');
+    $this->assertSame(26, $stored['christmas_day']['day'] ?? NULL);
+  }
+
+  /**
+   * A change made while the preview is refreshing is not lost.
+   *
+   * Core ignores a press of the preview button while its request runs, so
+   * the second change below arrives during the first refresh and must be
+   * applied once that refresh finishes.
+   */
+  public function testChangeDuringRefresh(): void {
+    $session = $this->assertSession();
+    $this->drupalGet('admin/config/regional/business-calendar/manage/acme/holidays/add');
+    $this->getSession()->getPage()->fillField('label', 'Boxing Day');
+    $session->waitForElementVisible('css', '.machine-name-value');
+    $this->getSession()->executeScript("
+      var month = document.querySelector('[name=\"month\"]');
+      month.value = '12';
+      jQuery(month).trigger('change');
+      var day = document.querySelector('[name=\"day\"]');
+      day.value = '26';
+      jQuery(day).trigger('change');
+    ");
+    $this->assertTrue($this->getSession()->wait(10000, "document.querySelector('#business-calendar-rule-preview').textContent.includes('26 Dec')"), 'The preview shows the change made during the first refresh.');
+    $session->assertWaitOnAjaxRequest();
+    $this->assertStringContainsString('26 Dec', (string) $this->getSession()->evaluateScript("document.querySelector('#business-calendar-rule-preview').textContent"));
+  }
+
+  /**
    * Each rule type shows only the settings it uses.
    */
   public function testFieldsFollowTheRuleType(): void {

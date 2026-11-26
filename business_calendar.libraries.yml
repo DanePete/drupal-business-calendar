@@ -3,3 +3,12 @@ admin:
   css:
     theme:
       css/business_calendar.admin.css: {}
+holiday_rule_form:
+  version: VERSION
+  js:
+    js/holiday-rule-form.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupal.ajax
+    - core/jquery
+    - core/once

@@ -9,6 +9,7 @@ use Drupal\business_calendar\BusinessCalendarInterface;
 use Drupal\business_calendar\Entity\BusinessCalendar;
 use Drupal\business_calendar\Exception\BusinessCalendarException;
 use Drupal\business_calendar\Model\HolidayRule;
+use Drupal\business_calendar\Model\Observance;
 use Drupal\business_calendar\Model\TimeRange;
 use Drupal\business_calendar\RuleDescriber;
 use Drupal\business_calendar\TimezoneIdentifiers;
@@ -20,6 +21,7 @@ use Drupal\Core\Datetime\TimeZoneFormHelper;
 use Drupal\Core\Entity\EntityForm;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 
 /**
@@ -282,13 +284,19 @@ class BusinessCalendarForm extends EntityForm {
       '#attributes' => ['class' => ['button', 'button--small']],
     ];
     $rows = [];
+    // Each weekend policy in use, explained once under the table rather than
+    // in every row.
+    $policies = [];
     foreach ($calendar->get('holidays') ?? [] as $id => $values) {
       $id = (string) $id;
       $label = is_array($values) && is_string($values['label'] ?? NULL) ? $values['label'] : $id;
       try {
         $rule = HolidayRule::fromArray(['id' => $id] + (is_array($values) ? $values : []));
         $date = $this->ruleDescriber->describeDate($rule);
-        $observance = $this->ruleDescriber->describeObservance($rule->observance, $calendar->getWeekend());
+        $observance = $rule->observance->label();
+        if ($rule->observance !== Observance::None) {
+          $policies[$rule->observance->value] = $rule->observance;
+        }
         $years = $this->ruleDescriber->describeYears($rule);
         $effect = $this->ruleDescriber->describeEffect($rule);
       }
@@ -312,7 +320,8 @@ class BusinessCalendarForm extends EntityForm {
         $date,
         $observance,
         $years,
-        $effect,
+        // "Open 09:00-12:00" must not break inside a time range.
+        ['data' => $effect, 'class' => ['business-calendar-nowrap']],
         ['data' => ['#type' => 'operations', '#links' => $operations]],
       ];
     }
@@ -340,6 +349,22 @@ class BusinessCalendarForm extends EntityForm {
       '#rows' => $rows,
       '#empty' => $this->t('This calendar has no holidays yet.'),
     ];
+    if ($policies !== []) {
+      $element['weekend_moves'] = [
+        '#type' => 'container',
+        '#attributes' => ['class' => ['business-calendar-weekend-moves']],
+        'intro' => [
+          '#markup' => '<p>' . $this->t('At a weekend, on this calendar:') . '</p>',
+        ],
+        'list' => [
+          '#theme' => 'item_list',
+          '#items' => array_values(array_map(
+            fn (Observance $policy): TranslatableMarkup => $this->ruleDescriber->describeObservance($policy, $calendar->getWeekend()),
+            $policies,
+          )),
+        ],
+      ];
+    }
     return $element;
   }
 

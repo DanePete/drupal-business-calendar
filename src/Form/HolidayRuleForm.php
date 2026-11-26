@@ -30,8 +30,11 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  *
  * Changing any setting refreshes a preview of the rule's next occurrences
  * and of the whole calendar's next twelve months, so collisions with other
- * holidays show before saving. Without JavaScript, the "Update preview"
- * button does the same with a page reload.
+ * holidays show before saving. The settings refresh it by pressing the
+ * "Update preview" button, which alone carries #ajax: core disables the
+ * element that starts a request until the response arrives, so a setting
+ * with its own #ajax would drop the value typed just before "Save". Without
+ * JavaScript, the button refreshes the preview with a page reload.
  */
 class HolidayRuleForm extends FormBase {
 
@@ -138,6 +141,8 @@ class HolidayRuleForm extends FormBase {
     ];
 
     $form['#attached']['library'][] = 'business_calendar/admin';
+    $form['#attached']['library'][] = 'business_calendar/holiday_rule_form';
+    $form['#attributes']['data-business-calendar-rule-form'] = '';
     $form['when'] = [
       '#type' => 'fieldset',
       '#title' => $this->t('Date'),
@@ -373,24 +378,6 @@ class HolidayRuleForm extends FormBase {
       '#description' => $this->t('Comma-separated, for years when the holiday was moved by proclamation. Add the moved date as a one-off rule.'),
     ];
 
-    // Every setting refreshes the preview when it changes.
-    foreach (['nth', 'weekday', 'relation', 'day', 'month', 'easter_method'] as $key) {
-      $form['when']['phrase'][$key]['#ajax'] = $this->previewAjax();
-    }
-    foreach (['type', 'offset', 'date', 'end_date'] as $key) {
-      $form['when'][$key]['#ajax'] = $this->previewAjax();
-    }
-    $form['weekend']['observance']['#ajax'] = $this->previewAjax();
-    $form['weekend']['include_actual_date']['#ajax'] = $this->previewAjax();
-    $form['effect_settings']['effect']['#ajax'] = $this->previewAjax();
-    $form['effect_settings']['special_hours']['#ajax'] = $this->previewAjax();
-    foreach (['first_year', 'last_year', 'skip_years'] as $key) {
-      $form['years'][$key]['#ajax'] = $this->previewAjax();
-    }
-    foreach (HolidayRule::WEEKDAY_KEYS as $key) {
-      $form['when']['shift']['days'][$key]['#ajax'] = $this->previewAjax();
-    }
-
     $form['preview'] = [
       '#type' => 'details',
       '#title' => $this->t('Preview'),
@@ -404,9 +391,10 @@ class HolidayRuleForm extends FormBase {
       '#name' => 'preview',
       '#submit' => ['::rebuildPreview'],
       '#limit_validation_errors' => [],
-      // Buttons keep Drupal's default AJAX event (mousedown, plus Enter and
-      // Space from the keyboard); "change" never fires on a button.
-      '#ajax' => array_diff_key($this->previewAjax(), ['event' => TRUE]),
+      // Buttons keep Drupal's default AJAX event: mousedown, plus Enter and
+      // Space from the keyboard. holiday-rule-form.js presses it on change.
+      '#ajax' => $this->previewAjax(),
+      '#attributes' => ['data-business-calendar-preview' => ''],
     ];
 
     $form['actions'] = ['#type' => 'actions'];
@@ -518,7 +506,7 @@ class HolidayRuleForm extends FormBase {
   }
 
   /**
-   * Returns the #ajax settings shared by every preview trigger.
+   * Returns the #ajax settings of the preview button.
    *
    * @return array<string, mixed>
    *   The settings.
@@ -526,7 +514,6 @@ class HolidayRuleForm extends FormBase {
   protected function previewAjax(): array {
     return [
       'callback' => '::refreshPreview',
-      'event' => 'change',
       'disable-refocus' => TRUE,
       'progress' => ['type' => 'throbber', 'message' => $this->t('Updating the preview')],
     ];
