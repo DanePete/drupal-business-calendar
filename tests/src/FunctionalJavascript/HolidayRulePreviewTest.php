@@ -63,7 +63,7 @@ final class HolidayRulePreviewTest extends WebDriverTestBase {
     $session->waitForElementVisible('css', '.machine-name-value');
     $page->selectFieldOption('month', '12');
     $session->assertWaitOnAjaxRequest();
-    $this->assertNotNull($session->waitForText('This rule from'), 'Choosing a month refreshes the preview.');
+    $this->assertTrue($session->waitForText('This rule from'), 'Choosing a month refreshes the preview.');
 
     $page->fillField('day', '26');
     $page->findField('label')?->focus();
