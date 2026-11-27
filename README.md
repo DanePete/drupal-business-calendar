@@ -71,9 +71,6 @@ Three presets are included, each checked against the official published
 dates: United States federal holidays, England and Wales bank holidays, and
 Canada federal statutory holidays. See `docs/holiday-sources.md`.
 
-The module is developed with AI assistance and reviewed and tested by the
-maintainer.
-
 
 ## Requirements
 
@@ -88,9 +85,12 @@ maintainer.
 Install as you would normally install a contributed Drupal module:
 
 ```
-composer require drupal/business_calendar
+composer require 'drupal/business_calendar:^1.0@beta'
 drush en business_calendar
 ```
+
+While only beta releases exist, Composer needs the `@beta` flag shown above;
+from 1.0.0 on, `composer require drupal/business_calendar` is enough.
 
 See [Installing Drupal Modules](https://www.drupal.org/docs/extending-drupal/installing-drupal-modules)
 for more.
