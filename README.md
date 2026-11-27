@@ -85,12 +85,9 @@ Canada federal statutory holidays. See `docs/holiday-sources.md`.
 Install as you would normally install a contributed Drupal module:
 
 ```
-composer require 'drupal/business_calendar:^1.0@beta'
+composer require drupal/business_calendar
 drush en business_calendar
 ```
-
-While only beta releases exist, Composer needs the `@beta` flag shown above;
-from 1.0.0 on, `composer require drupal/business_calendar` is enough.
 
 See [Installing Drupal Modules](https://www.drupal.org/docs/extending-drupal/installing-drupal-modules)
 for more.
