@@ -197,6 +197,20 @@ final class CalendarDateTest extends UnitTestCase {
   }
 
   /**
+   * Time zones given as a fixed offset or an abbreviation have no changes.
+   *
+   * PHP lists no transitions for "+05:30" or "EST", the zones of a date
+   * parsed from an ISO 8601 string with an offset.
+   */
+  public function testAtMinutesInFixedOffsets(): void {
+    $date = CalendarDate::fromString('2026-06-01');
+    $this->assertSame('2026-06-01T12:00:00+05:30', $date->atMinutes(new \DateTimeZone('+05:30'), 720)->format(DATE_ATOM));
+    $this->assertSame('2026-06-01T12:00:00-05:00', $date->atMinutes(new \DateTimeZone('EST'), 720)->format(DATE_ATOM));
+    $parsed = new \DateTimeImmutable('2026-06-01T09:00:00-03:00');
+    $this->assertSame('2026-06-02T00:00:00-03:00', $date->atMinutes($parsed->getTimezone(), 1440)->format(DATE_ATOM));
+  }
+
+  /**
    * Midnight at the end of the last supported day is still an instant.
    */
   public function testEndOfLastDay(): void {

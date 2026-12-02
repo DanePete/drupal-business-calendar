@@ -240,6 +240,11 @@ final class CalendarDate implements \Stringable, \JsonSerializable {
     // really in force at "wall - offset" gives one real occurrence.
     $wall = $this->toDayNumber() * 86400 + $minutes * 60;
     $transitions = $timezone->getTransitions($wall - 172800, $wall + 172800) ?: [];
+    if ($transitions === []) {
+      // A fixed offset such as "+05:30", or an abbreviation such as "EST",
+      // never changes, and PHP lists no transitions for it.
+      return (new \DateTimeImmutable('@' . ($wall - $timezone->getOffset(new \DateTimeImmutable('@' . $wall)))))->setTimezone($timezone);
+    }
     $occurrences = [];
     foreach (array_unique(array_map(static fn (array $t): int => (int) $t['offset'], $transitions)) as $offset) {
       if ($timezone->getOffset(new \DateTimeImmutable('@' . ($wall - $offset))) === $offset) {
