@@ -36,6 +36,7 @@ final class ObservanceTest extends UnitTestCase {
       // forward.
       'nearest, Sunday only' => ['nearest', [7], [0, 0, 0, 0, 0, 0, 1]],
       'next, Sunday only' => ['next', [7], [0, 0, 0, 0, 0, 0, 1]],
+      'last day forward, Sunday only' => ['last_day_forward', [7], [0, 0, 0, 0, 0, 0, 1]],
       'nearest, Friday to Sunday' => ['nearest', [5, 6, 7], [0, 0, 0, 0, -1, 2, 1]],
       'not moved' => ['none', [6, 7], [0, 0, 0, 0, 0, 0, 0]],
     ];

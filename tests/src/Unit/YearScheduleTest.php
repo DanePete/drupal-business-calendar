@@ -78,6 +78,11 @@ final class YearScheduleTest extends UnitTestCase {
     $this->assertSame(['clash', 'christmas_day'], array_map(static fn (Holiday $h): string => $h->ruleId, $schedule->holidaysAt($index)));
     $this->assertSame(260, $schedule->count());
 
+    // Of two holidays with special hours on one day, the first wins.
+    $late = new Holiday('late', 'Late opening', CalendarDate::fromString('2026-12-24'), NULL, TRUE, [TimeRange::fromStrings('13:00', '15:00')]);
+    $schedule = new YearSchedule(2026, $this->weekdays(), [$eve, $late]);
+    $this->assertSame('09:00-12:00', TimeRange::formatList($schedule->hoursAt($schedule->indexOf(CalendarDate::fromString('2026-12-24')))));
+
     // A special-hours day can open a day that is normally closed.
     $saturday = new Holiday('open_day', 'Open day', CalendarDate::fromString('2026-12-19'), NULL, TRUE, [TimeRange::fromStrings('10:00', '14:00')]);
     $schedule = new YearSchedule(2026, $this->weekdays(), [$saturday]);

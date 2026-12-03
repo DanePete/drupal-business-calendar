@@ -297,9 +297,17 @@ class HolidayRuleForm extends FormBase {
         ],
       ],
     ];
+    try {
+      $weekend = $business_calendar->getWeekend();
+    }
+    catch (BusinessCalendarException) {
+      // An invalid weekend from imported configuration; the calendar form
+      // reports and fixes it. Describe the policies without their moves.
+      $weekend = [];
+    }
     $observances = [];
     foreach (Observance::cases() as $observance) {
-      $observances[$observance->value] = $this->ruleDescriber->describeObservance($observance, $business_calendar->getWeekend());
+      $observances[$observance->value] = $this->ruleDescriber->describeObservance($observance, $weekend);
     }
     $form['weekend']['observance'] = [
       '#type' => 'radios',

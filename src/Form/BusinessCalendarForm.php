@@ -305,7 +305,10 @@ class BusinessCalendarForm extends EntityForm {
         $observance = $years = $effect = '';
       }
       $parameters = ['business_calendar' => $calendar->id(), 'rule_id' => $id];
-      $operations = [
+      // The rule routes take machine names only; a key imported with other
+      // characters would make the links fail to build, and the whole page
+      // with them.
+      $operations = !preg_match('/^[a-z0-9_]+$/', $id) ? [] : [
         'edit' => [
           'title' => $this->t('Edit'),
           'url' => Url::fromRoute('business_calendar.holiday_edit', $parameters),
@@ -315,6 +318,10 @@ class BusinessCalendarForm extends EntityForm {
           'url' => Url::fromRoute('business_calendar.holiday_delete', $parameters),
         ],
       ];
+      if ($operations === []) {
+        $date = $this->t('Invalid settings: the machine name %id must be lowercase letters, digits and underscores. Fix it in the configuration.', ['%id' => $id]);
+        $observance = $years = $effect = '';
+      }
       $rows[] = [
         $label,
         $date,
@@ -349,7 +356,15 @@ class BusinessCalendarForm extends EntityForm {
       '#rows' => $rows,
       '#empty' => $this->t('This calendar has no holidays yet.'),
     ];
-    if ($policies !== []) {
+    try {
+      $weekend = $calendar->getWeekend();
+    }
+    catch (BusinessCalendarException) {
+      // An invalid weekend from imported configuration: the status report
+      // names it, and the weekend field above fixes it.
+      $weekend = NULL;
+    }
+    if ($policies !== [] && $weekend !== NULL) {
       $element['weekend_moves'] = [
         '#type' => 'container',
         '#attributes' => ['class' => ['business-calendar-weekend-moves']],
@@ -359,7 +374,7 @@ class BusinessCalendarForm extends EntityForm {
         'list' => [
           '#theme' => 'item_list',
           '#items' => array_values(array_map(
-            fn (Observance $policy): TranslatableMarkup => $this->ruleDescriber->describeObservance($policy, $calendar->getWeekend()),
+            fn (Observance $policy): TranslatableMarkup => $this->ruleDescriber->describeObservance($policy, $weekend),
             $policies,
           )),
         ],

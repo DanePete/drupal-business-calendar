@@ -121,6 +121,10 @@ final class PresetDatesTest extends BusinessCalendarKernelTestBase {
       '2028-01-03', '2028-04-14', '2028-04-17', '2028-05-01',
       '2028-05-29', '2028-08-28', '2028-12-25', '2028-12-26',
     ],
+    2029 => [
+      '2029-01-01', '2029-03-30', '2029-04-02', '2029-05-07',
+      '2029-05-28', '2029-08-27', '2029-12-25', '2029-12-26',
+    ],
   ];
 
   // Canada publishes no list of observed dates for federally regulated
@@ -168,7 +172,7 @@ final class PresetDatesTest extends BusinessCalendarKernelTestBase {
   }
 
   /**
-   * England and Wales bank holidays match GOV.UK, 2019 to 2028.
+   * England and Wales bank holidays match GOV.UK, 2019 to 2029.
    */
   public function testEnglandAndWales(): void {
     $this->importAndCompare('uk_england_wales', self::UK_ENGLAND_WALES);

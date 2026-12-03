@@ -138,6 +138,22 @@ final class HolidayResolverTest extends UnitTestCase {
   }
 
   /**
+   * Collisions across New Year are seen when one year is asked for alone.
+   *
+   * 1 January 2028 is a Saturday: with a closure on 31 December 2027, New
+   * Year's Day moves back past it to Thursday 30. 31 December 2028 is a
+   * Sunday: its substitute skips New Year's Day 2029 on the Monday.
+   */
+  public function testCollisionsAcrossNewYear(): void {
+    $rules = [
+      $this->fixed('new_years_eve', 12, 31, 'next'),
+      $this->fixed('new_years_day', 1, 1, 'nearest'),
+    ];
+    $this->assertSame('2027-12-30', $this->observed($rules, 2028)['new_years_day']);
+    $this->assertSame('2029-01-02', $this->observed($rules, 2028)['new_years_eve']);
+  }
+
+  /**
    * Christmas and Boxing Day at a weekend take Monday and Tuesday.
    *
    * GOV.UK: 2021 and 2027 (Christmas on Saturday) give substitute days on

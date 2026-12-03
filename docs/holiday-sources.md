@@ -3,8 +3,8 @@
 Each preset reproduces an official, published holiday list. The kernel test
 `tests/src/Kernel/PresetDatesTest.php` imports every preset and compares the
 days off it computes with the dates below, copied from the sources on
-25 November 2026. When a government changes a holiday, update the preset and
-the test together.
+25 November 2026 (GOV.UK's 2029 dates on 3 December 2026). When a government
+changes a holiday, update the preset and the test together.
 
 The presets are a starting point: an imported calendar is ordinary
 configuration, and a site edits it to match its own practice (a shop that
@@ -86,7 +86,8 @@ Elizabeth II on 19 September 2022; and the Coronation of King Charles III on
 8 May 2023.
 
 **Checked against.** [GOV.UK bank holidays](https://www.gov.uk/bank-holidays)
-(the `bank-holidays.json` feed), every year it lists: 2019 to 2028 (83 dates).
+(the `bank-holidays.json` feed), every year it has listed: 2019 to 2029
+(91 dates).
 
 **Not included.** Scotland and Northern Ireland have different bank holidays;
 build them from this preset (Scotland adds 2 January and St Andrew's Day and

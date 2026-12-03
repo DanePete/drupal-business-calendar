@@ -171,6 +171,13 @@ final class HolidayRuleTest extends UnitTestCase {
         2031,
         ['2031-06-29'],
       ],
+      // The offset comes first: 28 June 2027 is a Monday, plus one day is a
+      // Tuesday, which Chile moves back to the Monday.
+      'Chile: offset, then the move by weekday' => [
+        self::CHILE + ['type' => 'fixed', 'month' => 6, 'day' => 28, 'offset' => 1],
+        2027,
+        ['2027-06-28'],
+      ],
       'one-off day' => [['type' => 'date', 'date' => '2026-08-14'], 2026, ['2026-08-14']],
       'one-off day in another year' => [['type' => 'date', 'date' => '2026-08-14'], 2027, []],
       'range across New Year, first year' => [
@@ -190,6 +197,11 @@ final class HolidayRuleTest extends UnitTestCase {
         ['2021-06-19'],
       ],
       'after the last year' => [['type' => 'fixed', 'month' => 6, 'day' => 1, 'last_year' => 2025], 2026, []],
+      'on the last year' => [
+        ['type' => 'fixed', 'month' => 6, 'day' => 1, 'last_year' => 2025],
+        2025,
+        ['2025-06-01'],
+      ],
       'a skipped year' => [
         ['type' => 'nth_weekday', 'month' => 5, 'weekday' => 1, 'nth' => 1, 'skip_years' => [2020]],
         2020,

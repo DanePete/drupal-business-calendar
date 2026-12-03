@@ -396,6 +396,57 @@ final class CalendarUiTest extends BrowserTestBase {
   }
 
   /**
+   * Configuration imported with bad values can still be fixed in the forms.
+   *
+   * Configuration import does not run the constraints, so a hand-edited
+   * file can store a weekend day 8 or a rule key that is not a machine name.
+   * The status report sends the administrator to the calendar's form, which
+   * must open.
+   */
+  public function testInvalidStoredConfiguration(): void {
+    BusinessCalendar::create([
+      'id' => 'acme',
+      'label' => 'Acme',
+      'timezone' => 'UTC',
+      'holidays' => [
+        [
+          'id' => 'new_year',
+          'label' => 'New Year',
+          'type' => 'fixed',
+          'month' => 1,
+          'day' => 1,
+          'observance' => 'nearest',
+        ],
+      ],
+    ])->save();
+    $config = $this->config('business_calendar.business_calendar.acme');
+    $config->set('weekend', [6, 8])->save();
+
+    $this->drupalGet('admin/reports/status');
+    $this->assertSession()->pageTextContains('Acme cannot be used');
+    $this->drupalGet('admin/config/regional/business-calendar/manage/acme');
+    $this->assertSession()->statusCodeEquals(200);
+    $this->assertSession()->fieldExists('weekend[6]');
+    $this->drupalGet('admin/config/regional/business-calendar/manage/acme/holidays/new_year/edit');
+    $this->assertSession()->statusCodeEquals(200);
+    $this->assertSession()->fieldExists('observance');
+
+    // Fix the weekend in the form.
+    $this->drupalGet('admin/config/regional/business-calendar/manage/acme');
+    $this->submitForm(['weekend[6]' => TRUE, 'weekend[7]' => TRUE], 'Save');
+    $this->assertSame([6, 7], $this->loadCalendar('acme')->getWeekend());
+
+    // A rule stored under a key that is not a machine name is listed as
+    // invalid, without links its routes cannot take.
+    $holidays = $config->get('holidays');
+    $holidays['New-Year'] = $holidays['new_year'];
+    $config->set('holidays', $holidays)->save();
+    $this->drupalGet('admin/config/regional/business-calendar/manage/acme');
+    $this->assertSession()->statusCodeEquals(200);
+    $this->assertSession()->pageTextContains('Invalid settings');
+  }
+
+  /**
    * The help page and the status report entry.
    */
   public function testHelpAndStatus(): void {
