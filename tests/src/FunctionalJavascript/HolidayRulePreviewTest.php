@@ -86,11 +86,18 @@ final class HolidayRulePreviewTest extends WebDriverTestBase {
     $session->assertWaitOnAjaxRequest();
     $this->assertTrue($this->getSession()->wait(10000, "document.querySelector('#business-calendar-rule-preview').textContent.includes('when the settings above are complete')"));
 
+    // A one-off closure on a Monday next year. The preview lists this year
+    // and the next four, counted from the calendar's today, so a fixed date
+    // would drop out of it once its year had passed.
+    $year = (int) (new \DateTimeImmutable('now', new \DateTimeZone('America/Chicago')))->format('Y') + 1;
+    $monday = new \DateTimeImmutable("first monday of january $year");
+    $date = $monday->format('Y-m-d');
+    $shown = $monday->format('D j M Y');
     // A date input's typed format depends on the browser's locale, so set
     // the value directly and fire the change event a user's edit would.
-    $this->getSession()->executeScript("var e = document.querySelector('[name=\"date\"]'); e.value = '2027-01-04'; jQuery(e).trigger('change');");
+    $this->getSession()->executeScript("var e = document.querySelector('[name=\"date\"]'); e.value = '$date'; jQuery(e).trigger('change');");
     $session->assertWaitOnAjaxRequest();
-    $this->assertTrue($this->getSession()->wait(10000, "document.querySelector('#business-calendar-rule-preview').textContent.includes('Mon 4 Jan 2027')"));
+    $this->assertTrue($this->getSession()->wait(10000, "document.querySelector('#business-calendar-rule-preview').textContent.includes('$shown')"));
 
     // The preview button works from the keyboard: Enter refreshes it.
     $this->getSession()->executeScript("document.querySelector('#business-calendar-rule-preview').setAttribute('data-stale', '1');");
@@ -100,7 +107,7 @@ final class HolidayRulePreviewTest extends WebDriverTestBase {
     $button->keyPress(13);
     $session->assertWaitOnAjaxRequest();
     $this->assertTrue($this->getSession()->wait(10000, "!document.querySelector('#business-calendar-rule-preview').hasAttribute('data-stale')"), 'Enter on the button replaced the preview.');
-    $this->assertTrue($this->getSession()->wait(10000, "document.querySelector('#business-calendar-rule-preview').textContent.includes('Mon 4 Jan 2027')"));
+    $this->assertTrue($this->getSession()->wait(10000, "document.querySelector('#business-calendar-rule-preview').textContent.includes('$shown')"));
 
     // Saving still works after the AJAX round trips.
     $page->pressButton('Save holiday rule');
@@ -110,7 +117,7 @@ final class HolidayRulePreviewTest extends WebDriverTestBase {
     $this->assertSame([
       'label' => 'Boxing Day',
       'type' => 'date',
-      'date' => '2027-01-04',
+      'date' => $date,
       'observance' => 'next',
     ], $stored['boxing_day'] ?? NULL);
   }
